@@ -1,28 +1,26 @@
-import { useState } from "react";
-import { SelectMode } from "../SelectMode";
-import { Dificulty } from "../Dificulty";
-import { WordsPerMinute } from "../WordsPerMinute";
-import { Accuracy } from "../Accuracy";
-import { TimeElapsed } from "../TimeElapsed";
+import { useEffect, useRef, useState } from "react";
 
 interface TypingEditorProps {
    passage: string;
+   isFocus?: boolean;
+   onCorrectWordsChange?: (correctWords: number) => void;
 }
 
-export const TypingEditor = ({ passage }: TypingEditorProps) => {
+const ignoredKeys = new Set([
+   "Shift",
+   "CapsLock",
+   "Tab",
+   "Alt",
+   "Control",
+   "Meta",
+   "Enter",
+   "Backspace",
+]);
+
+export const TypingEditor = ({ passage, isFocus, onCorrectWordsChange }: TypingEditorProps) => {
    const [typedCharStyles, setTypedCharsClassses] = useState<React.CSSProperties[]>([]);
    const [correctWords, setCorrectWords] = useState<number>(0);
-   const [isFocus, setIsFocus] = useState<boolean>(false);
-   const ignoredKeys = new Set([
-      "Shift",
-      "CapsLock",
-      "Tab",
-      "Alt",
-      "Control",
-      "Meta",
-      "Enter",
-      "Backspace",
-   ]);
+   const refInp = useRef<HTMLInputElement>(null);
 
    const compareCharacters = (inputChar: string) => {
       if (ignoredKeys.has(inputChar)) {
@@ -36,8 +34,7 @@ export const TypingEditor = ({ passage }: TypingEditorProps) => {
             color: "#4DD67B"
          }
          setCorrectWords(correctWords + 1);
-         // styles = "#4DD67B";
-         // styles = "text-green-500";
+         onCorrectWordsChange?.(correctWords + 1);
       }
       else {
          styles = {
@@ -49,45 +46,38 @@ export const TypingEditor = ({ passage }: TypingEditorProps) => {
    }
 
    const getLetterStyle = (index: number): string => {
-      // if (index < typedCharStyles.length) {
-      //    return typedCharStyles[index];
-      // }
       if (index === typedCharStyles.length) {
-         if (isFocus){
+         if (isFocus) {
             return "text-white underline underline-offset-[2px] animate-pulse";
          }
          return "text-white underline underline-offset-[2px]";
       }
-      return "text-white opacity-55";
+      return "text-white opacity-55 ";
    }
 
    const handleInput = (e: React.KeyboardEvent<HTMLDivElement>) => {
       compareCharacters(e.key);
    }
 
-   const onTimeElapsedEnd = () => {
-      
-   }
+   useEffect(() => {
+      if (isFocus) {
+         refInp.current?.focus();
+      }
+   }, [isFocus]);
 
    return (
       <div
          className="w-full h-full bg-transparent"
-         onFocus={() => setIsFocus(true)}>
+      >
          <input id="inp"
+            ref={refInp}
             onKeyDown={handleInput}
             className="opacity-0"
          />
-         <div className="flex justify-between p-4 text-2xl">
-            <WordsPerMinute wordsPerMinute={correctWords}/>
-            <Accuracy current={correctWords} total={passage.length} />
-            <TimeElapsed start={isFocus} onTimeElapsedEnd={onTimeElapsedEnd} />
-            <Dificulty onSelectDificulty={(dificulty: string) => console.log(dificulty)} />;
-            <SelectMode onSelectMode={(mode: string) => console.log(mode)} />
-         </div>
-         <div className="border-y border-y-gray-400 p-2 h-full text-5xl">
+
+         <div className="border-y border-y-gray-400 p-2 h-full text-5xl whitespace-pre-wrap">
             {passage.split("").map((char, index) => (
                <span key={index} className={getLetterStyle(index)} style={typedCharStyles[index]}>{char}</span>
-               // <span key={index} className={typedCharStyles[index] ? typedCharStyles[index] : "text-white opacity-55"}>{char}</span>
             ))}
          </div>
       </div>

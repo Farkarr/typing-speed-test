@@ -1,5 +1,7 @@
+type Difficulty = "easy" | "medium" | "hard";
+
 interface DificultyProps {
-   onSelectDificulty: (dificulty: string) => void;
+   onSelectDificulty: (dificulty: Difficulty) => void;
 }  
 
 export const Dificulty = ({ onSelectDificulty }: DificultyProps) => {
